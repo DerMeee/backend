@@ -97,15 +97,18 @@ export class DoctorService {
       const page = query.page || 1;
       const limit = query.limit || 10;
       const and: Prisma.UserWhereInput[] = [publicDoctorUserWhere];
-      if (query.search?.trim()) {
-        const contains = {
-          contains: query.search.trim(),
-          mode: 'insensitive' as const,
-        };
+      // Every word must match the name, specialty, wilaya or commune ("dermato oran").
+      const words = (query.search ?? '').trim().split(/\s+/).filter(Boolean);
+      for (const word of words.slice(0, 5)) {
+        const contains = { contains: word, mode: 'insensitive' as const };
         and.push({
           OR: [
             { name: contains },
+            { firstName: contains },
+            { lastName: contains },
             { doctorProfile: { is: { specialty: contains } } },
+            { address: { is: { state: contains } } },
+            { address: { is: { city: contains } } },
           ],
         });
       }

@@ -25,7 +25,9 @@ export class GetDoctorsQueryDto {
   @ApiProperty({ default: 10 })
   limit?: number = 10;
 
-  @ApiPropertyOptional({ description: 'Doctor name or specialty' })
+  @ApiPropertyOptional({
+    description: 'Words matched against name, specialty, wilaya and commune',
+  })
   @IsOptional()
   @IsString()
   @MaxLength(100)

@@ -2,7 +2,7 @@ import { ApiProperty } from '@nestjs/swagger';
 import { VisitMode } from '@prisma/client';
 import {
   IsDateString,
-  IsEnum,
+  IsIn,
   IsInt,
   IsNotEmpty,
   IsOptional,
@@ -40,13 +40,16 @@ export class CreateAppointmentDto {
   // Optional appointment type/label
   type?: string;
 
+  // In-person visits are no longer offered; ONSITE stays in the enum for past appointments.
   @IsOptional()
-  @IsEnum(VisitMode)
+  @IsIn([VisitMode.ONLINE], {
+    message: 'Only online appointments are available',
+  })
   @ApiProperty({
-    enum: VisitMode,
-    enumName: 'VisitMode',
-    description: 'ONLINE or ONSITE; defaults to ONSITE if omitted',
-    example: VisitMode.ONSITE,
+    enum: [VisitMode.ONLINE],
+    description: 'Always ONLINE (the default when omitted)',
+    example: VisitMode.ONLINE,
+    required: false,
   })
   visitMode?: VisitMode;
 }
