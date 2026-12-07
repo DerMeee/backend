@@ -151,24 +151,21 @@ export class AuthService {
 
       let adminAlerts: Notification[] = [];
       const userId = await this.prisma.$transaction(async (tx) => {
-        const addressProvided = Boolean(
-          data.street &&
-            data.city &&
-            data.state &&
-            data.postalCode &&
-            data.country,
-        );
-        const address = addressProvided
-          ? await tx.address.create({
-              data: {
-                street: data.street!,
-                city: data.city!,
-                state: data.state!,
-                postalCode: data.postalCode!,
-                country: data.country!,
-              },
-            })
-          : null;
+        // Wilaya + commune are enough: they drive the doctor directory filters.
+        const state = data.state?.trim();
+        const city = data.city?.trim();
+        const address =
+          state && city
+            ? await tx.address.create({
+                data: {
+                  street: data.street?.trim() ?? '',
+                  city,
+                  state,
+                  postalCode: data.postalCode?.trim() ?? '',
+                  country: data.country?.trim() || 'Algérie',
+                },
+              })
+            : null;
 
         const createdUser = await tx.user.create({
           data: {

@@ -136,7 +136,7 @@ export class AppointmentService {
     currentUserId: string,
   ): Promise<ResponseDto> {
     try {
-      const { doctorUserId, date, time, durationMinutes, type, visitMode } =
+      const { doctorUserId, date, time, durationMinutes, type } =
         createAppointmentDto;
       if (!doctorUserId || !date || !time) {
         throw new BadRequestException(
@@ -179,7 +179,7 @@ export class AppointmentService {
             doctorId: doctor.id,
             patientId: patient.id,
             type: type || 'GENERAL',
-            visitMode: visitMode ?? VisitMode.ONSITE,
+            visitMode: VisitMode.ONLINE,
             startAt,
             endAt,
           },

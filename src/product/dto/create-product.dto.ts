@@ -14,6 +14,7 @@ import {
   MaxLength,
   Matches,
 } from 'class-validator';
+import { PRODUCT_CATEGORIES } from '../product-categories';
 
 export class CreateProductDto {
   @ApiProperty({ example: 'Vitamin C 1000mg' })
@@ -39,9 +40,15 @@ export class CreateProductDto {
   @IsPositive()
   price: number;
 
-  @ApiProperty({ required: false, example: 'Vitamins' })
+  @ApiProperty({
+    required: false,
+    enum: PRODUCT_CATEGORIES,
+    example: 'SKIN_CARE',
+    description: 'An empty string clears the category',
+  })
   @IsOptional()
   @IsString()
+  @IsIn(['', ...PRODUCT_CATEGORIES], { message: 'unknown product category' })
   category?: string;
 
   @ApiProperty({

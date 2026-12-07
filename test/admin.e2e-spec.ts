@@ -179,6 +179,7 @@ describeIfDb('Admin system (e2e)', () => {
           name: 'New Doc',
           email: 'newdoc@e2e.local',
           password: 'Password123!',
+          phoneNumber: '0555 12 34 56',
           role: 'DOCTOR',
           specialty: 'Dermatology',
         })

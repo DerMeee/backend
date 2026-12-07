@@ -9,7 +9,9 @@ import {
   MinLength,
   IsNumber,
   IsInt,
+  Matches,
 } from 'class-validator';
+import { Transform } from 'class-transformer';
 
 export enum SignupRole {
   PATIENT = 'PATIENT',
@@ -29,11 +31,15 @@ export class SignupDto {
   @ApiProperty({ example: 'john@example.com' })
   email: string;
 
-  @IsOptional()
+  // Stored without spaces, dots or dashes: "0555 12 34 56" -> "0555123456".
+  @Transform(({ value }) =>
+    typeof value === 'string' ? value.replace(/[\s.-]/g, '') : value,
+  )
+  @IsNotEmpty({ message: 'phone number is required' })
   @IsString()
-  @MaxLength(20)
-  @ApiPropertyOptional({ example: '+213555000111' })
-  phoneNumber?: string;
+  @Matches(/^\+?\d{9,15}$/, { message: 'invalid phone number' })
+  @ApiProperty({ example: '0555123456' })
+  phoneNumber: string;
 
   @IsNotEmpty()
   @MinLength(6, { message: 'password must be at least 6 characters long' })
